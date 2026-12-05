@@ -4,7 +4,7 @@ import { access, readFile } from "node:fs/promises";
 
 const root = new URL("../", import.meta.url);
 
-test("forms portal lists October first, keeps earlier months and translator registration", async () => {
+test("forms portal lists November first, keeps October and removes May through September", async () => {
   const [rootHtml, formsHtml] = await Promise.all([
     readFile(new URL("index.html", root), "utf8"),
     readFile(new URL("forms/index.html", root), "utf8"),
@@ -15,22 +15,18 @@ test("forms portal lists October first, keeps earlier months and translator regi
     assert.doesNotMatch(html, /<title>\s*منصة المترجمين\s*<\/title>/i);
 
     const formLinks = [...html.matchAll(/https:\/\/forms\.gle\/[A-Za-z0-9]+/g)].map((match) => match[0]);
-    assert.equal(new Set(formLinks).size, 10);
+    assert.equal(new Set(formLinks).size, 6);
     assert.match(html, /href="https:\/\/forms\.gle\/xxfeev73XeoibYeT7"[^>]*>[\s\S]*?<strong>الإحصاء اليومي<\/strong>/);
     assert.doesNotMatch(html, /KjMKRYrpv9DPLbYa6/);
 
-    assert.match(html, /<a class="month current" href="https:\/\/forms\.gle\/XEyD6JskHpdxLpH96"[^>]*>[\s\S]*?<span class="month-number">10<\/span>[\s\S]*?<strong>أكتوبر 2026<\/strong>/);
-    assert.match(html, /<a class="month" href="https:\/\/forms\.gle\/z3UAzcB4yDLC18Mt9"[^>]*>[\s\S]*?<span class="month-number">09<\/span>[\s\S]*?<strong>سبتمبر 2026<\/strong>/);
-    assert.match(html, /href="https:\/\/forms\.gle\/noHPKwv2E1169Zss5"[^>]*>[\s\S]*?<span class="month-number">08<\/span>[\s\S]*?<strong>أغسطس 2026<\/strong>/);
-    assert.match(html, /href="https:\/\/forms\.gle\/ruPHNHU48HSAh5aN6"[^>]*>[\s\S]*?<span class="month-number">07<\/span>[\s\S]*?<strong>يوليو 2026<\/strong>/);
-    assert.match(html, /href="https:\/\/forms\.gle\/W9uajxE18bZv6XCh6"[^>]*>[\s\S]*?<span class="month-number">06<\/span>[\s\S]*?<strong>يونيو 2026<\/strong>/);
-    assert.match(html, /href="https:\/\/forms\.gle\/1kVRUtiZcbbSDaDy9"[^>]*>[\s\S]*?<span class="month-number">05<\/span>[\s\S]*?<strong>مايو 2026<\/strong>/);
-    assert.equal((html.match(/<a class="month(?: current)?"/g) || []).length, 6);
-    assert.ok(html.indexOf("أكتوبر 2026") < html.indexOf("سبتمبر 2026"));
-    assert.ok(html.indexOf("سبتمبر 2026") < html.indexOf("أغسطس 2026"));
-    assert.ok(html.indexOf("أغسطس 2026") < html.indexOf("يوليو 2026"));
-    assert.ok(html.indexOf("يوليو 2026") < html.indexOf("يونيو 2026"));
-    assert.ok(html.indexOf("يونيو 2026") < html.indexOf("مايو 2026"));
+    const months = [...html.matchAll(/<a class="month(?: current)?" href="([^"]+)"[^>]*>[\s\S]*?<span class="month-number">(\d+)<\/span>[\s\S]*?<strong>([^<]+)<\/strong>/g)];
+    assert.deepEqual(months.map(match => [match[1], match[2], match[3]]), [
+      ["https://forms.gle/W4JHEzvCvx4Mebdg9", "11", "نوفمبر 2026"],
+      ["https://forms.gle/XEyD6JskHpdxLpH96", "10", "أكتوبر 2026"],
+    ]);
+    assert.match(html, /class="month current" href="https:\/\/forms\.gle\/W4JHEzvCvx4Mebdg9"/);
+    assert.equal((html.match(/class="latest"/g) || []).length, 1);
+    assert.doesNotMatch(html, /z3UAzcB4yDLC18Mt9|noHPKwv2E1169Zss5|ruPHNHU48HSAh5aN6|W9uajxE18bZv6XCh6|1kVRUtiZcbbSDaDy9/);
 
     assert.doesNotMatch(html, /Vpii9nconX4R7Fxe9|تسجيل ورديات|تسجيل الوردية وأيام الراحة/);
     assert.match(html, /href="https:\/\/forms\.gle\/s4TVRmf1566JgHrV7"[^>]*>[\s\S]*?<strong>تسجيل بيانات المترجمين في وكالة الشؤون الدعوية والإرشادية<\/strong>/);
