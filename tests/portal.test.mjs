@@ -4,7 +4,7 @@ import { access, readFile } from "node:fs/promises";
 
 const root = new URL("../", import.meta.url);
 
-test("forms portal lists November first, keeps October and removes May through September", async () => {
+test("forms portal lists all reward form links from November through May in order", async () => {
   const [rootHtml, formsHtml] = await Promise.all([
     readFile(new URL("index.html", root), "utf8"),
     readFile(new URL("forms/index.html", root), "utf8"),
@@ -15,7 +15,7 @@ test("forms portal lists November first, keeps October and removes May through S
     assert.doesNotMatch(html, /<title>\s*منصة المترجمين\s*<\/title>/i);
 
     const formLinks = [...html.matchAll(/https:\/\/forms\.gle\/[A-Za-z0-9]+/g)].map((match) => match[0]);
-    assert.equal(new Set(formLinks).size, 6);
+    assert.equal(new Set(formLinks).size, 11);
     assert.match(html, /href="https:\/\/forms\.gle\/xxfeev73XeoibYeT7"[^>]*>[\s\S]*?<strong>الإحصاء اليومي<\/strong>/);
     assert.doesNotMatch(html, /KjMKRYrpv9DPLbYa6/);
 
@@ -23,10 +23,14 @@ test("forms portal lists November first, keeps October and removes May through S
     assert.deepEqual(months.map(match => [match[1], match[2], match[3]]), [
       ["https://forms.gle/W4JHEzvCvx4Mebdg9", "11", "نوفمبر 2026"],
       ["https://forms.gle/XEyD6JskHpdxLpH96", "10", "أكتوبر 2026"],
+      ["https://forms.gle/z3UAzcB4yDLC18Mt9", "09", "سبتمبر 2026"],
+      ["https://forms.gle/noHPKwv2E1169Zss5", "08", "أغسطس 2026"],
+      ["https://forms.gle/ruPHNHU48HSAh5aN6", "07", "يوليو 2026"],
+      ["https://forms.gle/W9uajxE18bZv6XCh6", "06", "يونيو 2026"],
+      ["https://forms.gle/1kVRUtiZcbbSDaDy9", "05", "مايو 2026"],
     ]);
     assert.match(html, /class="month current" href="https:\/\/forms\.gle\/W4JHEzvCvx4Mebdg9"/);
     assert.equal((html.match(/class="latest"/g) || []).length, 1);
-    assert.doesNotMatch(html, /z3UAzcB4yDLC18Mt9|noHPKwv2E1169Zss5|ruPHNHU48HSAh5aN6|W9uajxE18bZv6XCh6|1kVRUtiZcbbSDaDy9/);
 
     assert.doesNotMatch(html, /Vpii9nconX4R7Fxe9|تسجيل ورديات|تسجيل الوردية وأيام الراحة/);
     assert.match(html, /href="https:\/\/forms\.gle\/s4TVRmf1566JgHrV7"[^>]*>[\s\S]*?<strong>تسجيل بيانات المترجمين في وكالة الشؤون الدعوية والإرشادية<\/strong>/);
